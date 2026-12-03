@@ -1,0 +1,60 @@
+{
+  "$schema": "https://www.ohmygame.ai/schema/plugin-2.json",
+  "id": "mutabalshawandar/cloudflare-workers-ai",
+  "version": "0.1.0",
+  "engines": {
+    "ohmygame-api": "^2.31.0"
+  },
+  "displayName": "%plugin.name%",
+  "description": "%plugin.description%",
+  "longDescription": "%plugin.longDescription%",
+  "icon": "./assets/icon.svg",
+  "categories": ["provider"],
+  "beta": true,
+  "capabilities": {
+    "network": ["api.cloudflare.com"]
+  },
+  "configuration": {
+    "apiToken": {
+      "type": "secret",
+      "title": "%config.apiToken.title%",
+      "description": "%config.apiToken.description%"
+    },
+    "accountId": {
+      "type": "text",
+      "title": "%config.accountId.title%",
+      "description": "%config.accountId.description%",
+      "required": true
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "workers-ai",
+        "title": "%plugin.name%",
+        "icon": "./assets/icon.svg",
+        "apiKey": "apiToken",
+        "media": {
+          "adapter": "./media/adapter.js",
+          "auth": { "header": "authorization", "scheme": "Bearer" },
+          "image": {
+            "recoverable": true,
+            "configuration": ["accountId"],
+            "models": [
+              {
+                "id": "@cf/black-forest-labs/flux-1-schnell",
+                "title": "FLUX.1 [schnell]",
+                "description": "%model.flux-1-schnell%",
+                "resolutions": [],
+                "aspectRatios": [],
+                "supportsResolution": false,
+                "supportsAspectRatio": false,
+                "maxReferenceImages": 0
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
