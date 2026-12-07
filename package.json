@@ -1,14 +1,16 @@
 {
   "name": "@mutabalshawandar/cloudflare-workers-ai",
-  "version": "0.1.0",
-  "description": "Free image generation for OhMyGame with FLUX on Cloudflare Workers AI, no graphics card needed.",
+  "version": "0.2.0",
+  "description": "Free image and speech generation for OhMyGame with FLUX and Aura on Cloudflare Workers AI, no graphics card needed.",
   "keywords": [
     "ohmygame-plugin",
     "model-provider",
     "cloudflare",
     "workers-ai",
     "flux",
-    "image"
+    "image",
+    "text-to-speech",
+    "audio"
   ],
   "license": "Apache-2.0",
   "type": "module",

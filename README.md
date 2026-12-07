@@ -1,19 +1,20 @@
 # Cloudflare Workers AI for OhMyGame
 
-Free AI image generation for [OhMyGame](https://github.com/WhiteTowerAI/ohmygame),
-the open-source AI game studio. Pictures are made with **FLUX.1 [schnell]** on
-Cloudflare's servers, so it works on any laptop, with no graphics card and no
-paid API key.
+Free AI image and speech generation for [OhMyGame](https://github.com/WhiteTowerAI/ohmygame),
+the open-source AI game studio. Pictures are made with **FLUX.1 [schnell]**
+and speech with **Deepgram Aura-2**, both on Cloudflare's servers, so it works
+on any laptop, with no graphics card and no paid API key.
 
 <!-- Screenshot: a canvas Image node with a generated sprite -->
 
 ## Why
 
-Every other image provider in OhMyGame needs either a paid API key or a strong
-local GPU. A free Cloudflare account includes **10,000 neurons a day** (reset
-at 00:00 UTC). A FLUX.1 [schnell] picture costs about 43 neurons, so that is
-roughly **200 free images a day** for sprites, backgrounds, icons and concept
-art.
+Every other image or speech provider in OhMyGame needs either a paid API key
+or a strong local GPU. A free Cloudflare account includes **10,000 neurons a
+day** (reset at 00:00 UTC). A FLUX.1 [schnell] picture costs about 43 neurons,
+roughly **200 free images a day**; Aura-2 speech costs about 2,727 neurons per
+1,000 characters, roughly **3,600 free characters a day** of narration, voice
+lines or dialogue.
 
 ## Install
 
@@ -24,8 +25,9 @@ art.
    - **Create a Workers AI API Token** (Workers AI Read and Edit), and
    - copy your **Account ID** (32 letters and digits).
 3. Enter both on the plugin's page or in **Settings → Providers**.
-4. On the canvas, add an **Image** node, choose **FLUX.1 [schnell]** and
-   generate. The agent can use it too.
+4. On the canvas, add an **Image** node, choose **FLUX.1 [schnell]**, or an
+   **Audio** node, choose **Aura-2 (English)** and a voice, and generate. The
+   agent can use either too.
 
 When the daily allowance is used up, generation says so until the reset. On a
 Workers Paid plan Cloudflare bills the excess instead.
@@ -41,6 +43,8 @@ Workers Paid plan Cloudflare bills the excess instead.
   the saved result instead of running the model again and spending quota.
 - FLUX.1 [schnell] takes only a prompt, so the canvas hides size and
   aspect-ratio controls.
+- Aura-2 (English) speaks the prompt word for word in one of its 40 voices,
+  Luna by default.
 
 ## Develop
 
