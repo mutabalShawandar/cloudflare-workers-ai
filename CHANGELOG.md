@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-17
+
+- Migrated to OhMyGame v3 (`omg-plugin.json` and zero-dependency `entries.mjs`).
+- Image generation (`FLUX.1 [schnell]`) provides `image` for `omg gen image`, `omg models image`, and the Asset Canvas, with optional `steps` (1–8, default 4).
+- Speech synthesis (`Deepgram Aura-2`, 40 voices, `luna` default) is now exposed as `omg cloudflare-workers-ai speak <text> [--voice <name>]`.
+- Both `apiToken` and `accountId` are configured directly in Settings › Providers or `omg plugin config cloudflare-workers-ai`, with OhMyGame injecting `{{secret:accountId}}` into the request path and redacting it from logs.
+
 ## 0.2.0 — 2026-12-07
 
 - Added speech generation with Deepgram Aura-2 (English), 40 voices, Luna by
