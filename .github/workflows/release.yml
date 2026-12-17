@@ -1,6 +1,6 @@
 name: Release
 
-# On a tag v<version>, packs the plugin and attaches it to the tag's release.
+# On a tag v<version>, runs tests, packs the v3 plugin tarball, and attaches it to the release.
 on:
   push:
     tags: ["v*"]
@@ -13,27 +13,54 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      PACKAGE: ${{ github.event.repository.name }}-${{ github.ref_name }}.zip
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Check the tag is the plugin's version
+      - name: Check tag matches omg-plugin.json version
+        id: meta
         run: |
-          version=$(node -p "require('./.ohmygame-plugin/plugin.json').version")
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then echo "::error::The tag $GITHUB_REF_NAME isn't v$version, the plugin's version"; exit 1; fi
-      - run: npm install
-      - name: Pack what package.json lists, at the top of a .zip
+          name=$(node -p "require('./omg-plugin.json').name")
+          version=$(node -p "require('./omg-plugin.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME isn't v$version, the version in omg-plugin.json"
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "asset=${name}-${version}.tar.gz" >> "$GITHUB_OUTPUT"
+      - name: Run unit tests
+        run: node --test
+      - name: Pack v3 plugin archive
         run: |
-          npm run pack -- --pack-destination "$RUNNER_TEMP"
-          mkdir "$RUNNER_TEMP/unpacked"
-          tar -xzf "$RUNNER_TEMP"/*.tgz -C "$RUNNER_TEMP/unpacked"
-          cd "$RUNNER_TEMP/unpacked/package" && zip -qrX "$RUNNER_TEMP/$PACKAGE" .
-      - name: Attach it to the release
+          name="${{ steps.meta.outputs.name }}"
+          asset="${{ steps.meta.outputs.asset }}"
+          stage="$RUNNER_TEMP/stage/$name"
+          mkdir -p "$stage"
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const destRoot = process.argv[1];
+            const walk = (dir) => {
+              for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (item.name.startsWith(".") || item.name === "node_modules") continue;
+                const full = path.join(dir, item.name);
+                if (item.isDirectory()) walk(full);
+                else if (item.isFile()) {
+                  const dest = path.join(destRoot, full);
+                  fs.mkdirSync(path.dirname(dest), { recursive: true });
+                  fs.copyFileSync(full, dest);
+                }
+              }
+            };
+            walk(".");
+          ' "$stage"
+          tar -czf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP/stage" "$name"
+      - name: Attach archive to GitHub Release
         run: |
+          asset="${{ steps.meta.outputs.asset }}"
           gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes ""
-          # A release holds one package; one published from OhMyGame has it already.
-          if [ -z "$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name | select(endswith(".zip"))')" ]; then
-            gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$PACKAGE"
+          if [ -z "$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name | select(endswith(".tar.gz") or endswith(".tgz"))')" ]; then
+            gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/$asset"
           fi
