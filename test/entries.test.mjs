@@ -160,3 +160,23 @@ it("explains 429, 403, 404 account errors, and 500 errors for speech", async () 
   response = failed(500, 10000, "Internal error");
   await assert.rejects(speakEntry.run({ text: "fox" }, host), /Cloudflare 500: Internal error/);
 });
+
+it("rejects a blank prompt or text without sending a request", async () => {
+  const { host, requests } = makeHost();
+  await assert.rejects(imageEntry.run({ prompt: "   " }, host), /Describe the picture/);
+  await assert.rejects(speakEntry.run({ text: " \n " }, host), /words to read aloud/);
+  assert.equal(requests.length, 0);
+});
+
+it("suggests checking accountId only for account and routing errors", async () => {
+  let response = failed(400, 5006, "Invalid input: prompt must be a string");
+  const { host } = makeHost(() => response);
+  await assert.rejects(imageEntry.run({ prompt: "fox" }, host), (error) => {
+    assert.match(error.message, /Cloudflare 400: Invalid input/);
+    assert.doesNotMatch(error.message, /accountId/);
+    return true;
+  });
+
+  response = failed(404, 7003, "Could not route to /accounts/abc/ai/run, perhaps your object identifier is invalid?");
+  await assert.rejects(imageEntry.run({ prompt: "fox" }, host), /accountId/);
+});
