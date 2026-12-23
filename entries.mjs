@@ -57,7 +57,8 @@ async function assertOk(response) {
       `Cloudflare refused the token (${message}). It needs Workers AI Read and Edit permission for this account; check apiToken and accountId with \`omg plugin config cloudflare-workers-ai\`.`,
     );
   }
-  if ((response.status === 400 || response.status === 404) && /account|not found|invalid/i.test(message)) {
+  // A wrong account ID breaks the URL: "Could not route to /accounts/…, perhaps your object identifier is invalid?"
+  if ((response.status === 400 || response.status === 404) && /account|could not route|no route|object identifier/i.test(message)) {
     throw new Error(
       `Cloudflare ${response.status}: ${message} (verify your 32-character accountId with \`omg plugin config cloudflare-workers-ai accountId <value>\`).`,
     );
@@ -99,6 +100,7 @@ export default [
       const modelId = input.model ?? DEFAULT_IMAGE_MODEL;
       const spec = IMAGE_MODELS[modelId];
       const prompt = input.prompt.trim();
+      if (!prompt) throw new Error("Describe the picture to make.");
       const steps = input.steps ?? 4;
 
       host.progress(`Generating with ${spec.title}`);
@@ -147,6 +149,7 @@ export default [
     async run(input, host) {
       const modelId = input.model ?? DEFAULT_SPEECH_MODEL;
       const text = input.text.trim();
+      if (!text) throw new Error("Enter the words to read aloud.");
       const voice = input.voice ?? DEFAULT_VOICE;
 
       host.progress(`Speaking with Aura-2 (${voice})`);
