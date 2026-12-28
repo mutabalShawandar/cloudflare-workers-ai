@@ -1,7 +1,7 @@
 {
   "name": "cloudflare-workers-ai",
   "displayName": "Cloudflare Workers AI",
-  "version": "0.3.0",
+  "version": "1.0.0-beta.1",
   "description": {
     "en": "Make pictures and speech with FLUX and Aura on Cloudflare Workers AI, within its free daily allowance.",
     "zh-CN": "在 Cloudflare Workers AI 上用 FLUX 生成图片、用 Aura 生成语音，可使用其每日免费额度。"

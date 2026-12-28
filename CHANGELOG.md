@@ -1,11 +1,12 @@
 # Changelog
 
-## 0.3.0 — 2026-12-17
+## 1.0.0-beta.1 — 2026-12-28
 
 - Migrated to OhMyGame v3 (`omg-plugin.json` and zero-dependency `entries.mjs`).
 - Image generation (`FLUX.1 [schnell]`) provides `image` for `omg gen image`, `omg models image`, and the Asset Canvas, with optional `steps` (1–8, default 4).
 - Speech synthesis (`Deepgram Aura-2`, 40 voices, `luna` default) is now exposed as `omg cloudflare-workers-ai speak <text> [--voice <name>]`.
 - Both `apiToken` and `accountId` are configured directly in Settings › Providers or `omg plugin config cloudflare-workers-ai`, with OhMyGame injecting `{{secret:accountId}}` into the request path and redacting it from logs.
+- Blank prompts and speech text are refused before anything is sent to Cloudflare, and the `accountId` hint now shows only for account and routing errors.
 
 ## 0.2.0 — 2026-12-07
 
